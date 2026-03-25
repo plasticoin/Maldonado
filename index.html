@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Asistencia Plasticoin</title>
+    <style>
+        :root {
+            --azul: #0057A0;
+            --verde: #2A8E55;
+            --celeste: #0F95BD;
+            --blanco: #FFFFFF;
+            --gris-fondo: #F0F4F7;
+            --gris-texto: #7F8C8D;
+            --negro-texto: #2C3E50;
+            --rojo-error: #E74C3C;
+            --naranja-aviso: #F39C12;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--gris-fondo);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+            color: var(--negro-texto);
+        }
+
+        .card {
+            background: var(--blanco);
+            padding: 30px 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            border-top: 6px solid var(--verde);
+        }
+
+        .logo {
+            color: var(--azul);
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .subtitulo {
+            color: var(--gris-texto);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        #reloj {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--verde);
+            display: block;
+            background: rgba(42, 142, 85, 0.05);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        select {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            border: 2px solid #E0E6ED;
+            font-size: 16px;
+            color: var(--negro-texto);
+            background-color: var(--blanco);
+            margin-bottom: 25px;
+            outline: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237F8C8D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 15px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            color: var(--blanco);
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: opacity 0.2s, transform 0.1s;
+            text-transform: uppercase;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn:active { transform: scale(0.97); }
+
+        .btn-in { background-color: var(--verde); }
+        .btn-out { background-color: var(--azul); margin-bottom: 0; }
+        
+        .pause-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .btn-pause {
+            background-color: var(--celeste);
+            font-size: 13px;
+            padding: 14px;
+            margin-bottom: 0;
+        }
+
+        #msg {
+            margin-top: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            min-height: 50px;
+            padding: 12px;
+            border-radius: 10px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .success { display: flex !important; background: rgba(42, 142, 85, 0.1); color: var(--verde); border: 1px solid var(--verde); }
+        .warning { display: flex !important; background: rgba(243, 156, 18, 0.1); color: var(--naranja-aviso); border: 1px solid var(--naranja-aviso); }
+        .error { display: flex !important; background: rgba(231, 76, 60, 0.1); color: var(--rojo-error); border: 1px solid var(--rojo-error); }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="logo">PLASTICOIN</div>
+    <p class="subtitulo">Control de Asistencia</p>
+    
+    <span id="reloj">00:00:00</span>
+
+    <select id="user">
+        <option value="" disabled selected>Selecciona tu nombre...</option>
+        <option value="Juan Rivero">Juan Rivero</option>
+        <option value="Adrian Rodriguez">Adrian Rodriguez</option>
+        <option value="Florencia Ciccatore">Florencia Ciccatore</option>
+    </select>
+
+    <button class="btn btn-in" onclick="validarUbicacion('Entrada')">Marcar Entrada</button>
+
+    <div class="pause-group">
+        <button class="btn btn-pause" onclick="validarUbicacion('Inicio Descanso')">Inicio Pausa</button>
+        <button class="btn btn-pause" onclick="validarUbicacion('Fin Descanso')">Fin Pausa</button>
+    </div>
+
+    <button class="btn btn-out" onclick="validarUbicacion('Salida')">Marcar Salida</button>
+
+    <div id="msg"></div>
+</div>
+
+<script>
+    const URL_GS = "https://script.google.com/macros/s/AKfycbwfzhtJS0HJcn2-j10FvsBoG-vIjUKpkYnU-SbiW1KTFerZ0fIKczLceeXM8hepNlNB/exec";
+    const ZONAS = [
+        { lat: -34.88451036557942, lon: -54.865945340767304 },
+        { lat: -34.88871750370607, lon: -54.93886010914101 },
+        { lat: -34.86895779284403, lon: -56.08563858167558 }
+    ];
+    const TOLERANCIA = 150;
+
+    setInterval(() => { 
+        document.getElementById('reloj').innerText = new Date().toLocaleTimeString('es-ES'); 
+    }, 1000);
+
+    function calcularDistancia(lat1, lon1, lat2, lon2) {
+        const R = 6371e3;
+        const p1 = lat1 * Math.PI/180, p2 = lat2 * Math.PI/180;
+        const dp = (lat2-lat1) * Math.PI/180, dl = (lon2-lon1) * Math.PI/180;
+        const a = Math.sin(dp/2)**2 + Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
+        return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
+    }
+
+    function validarUbicacion(tipo) {
+        const nombre = document.getElementById('user').value;
+        const msg = document.getElementById('msg');
+        if (!nombre) return alert("Por favor, selecciona tu nombre.");
+
+        msg.innerText = "Validando ubicación GPS...";
+        msg.className = "";
+        msg.style.display = "flex";
+        msg.style.color = "var(--gris-texto)";
+
+        navigator.geolocation.getCurrentPosition((pos) => {
+            let habilitado = false;
+            for (let zona of ZONAS) {
+                if (calcularDistancia(pos.coords.latitude, pos.coords.longitude, zona.lat, zona.lon) <= TOLERANCIA) {
+                    habilitado = true;
+                    break;
+                }
+            }
+
+            if (habilitado) {
+                msg.innerText = "Ubicación validada. Registrando...";
+                fetch(URL_GS, { method: "POST", body: JSON.stringify({ nombre, tipo }) })
+                .then(res => res.text())
+                .then(texto => {
+                    msg.innerText = texto.includes("ERROR") ? texto : "Registro exitoso: " + tipo;
+                    msg.className = texto.includes("ERROR") ? "warning" : "success";
+                    if (!texto.includes("ERROR")) document.getElementById('user').selectedIndex = 0;
+                });
+            } else {
+                msg.innerText = "Error: Ubicación fuera de rango.";
+                msg.className = "error";
+            }
+        }, () => {
+            msg.innerText = "Error: GPS desactivado.";
+            msg.className = "error";
+        }, { enableHighAccuracy: true });
+    }
+</script>
+</body>
+</html>
